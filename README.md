@@ -33,9 +33,9 @@ Aplicația Repair4U rezolvă exact aceste probleme. Mutăm toată organizarea î
 ## Funcționalități Propuse
 **Obligatorii:**
 * **Gestionarea comenzilor:** Angajatul înregistrează dispozitivul și problema și se creează automat o comandă de reparație
-* **Urmărirea reparațiilor:** Angajatul actualizează stadiul lucrării, iar clientul poate vedea progresul acesteia
+* **Urmărirea reparațiilor:** Angajatul actualizează stadiul lucrării, iar clientul își adaugă comanda în cont (ID + telefon) și poate vedea progresul acesteia
 * **Gestionarea inventarului:** Administratorul adaugă piese și actualizează stocurile, aplicația semnalează piesele pe terminate
-* **Gestionarea utilizatorilor:** Administratorul gestionează conturile și rolurile (acces restricționat per rol)
+* **Gestionarea utilizatorilor:** Clienții își creează singuri contul; administratorul gestionează conturile angajaților, rolurile și dezactivarea conturilor (acces restricționat per rol)
 
 **Opționale:**
 * Notificări prin e-mail la schimbarea stadiului reparației
@@ -52,4 +52,4 @@ Aplicația Repair4U rezolvă exact aceste probleme. Mutăm toată organizarea î
 * [Modelul de date](docs/data-model.md)
 * [Arhitectura aplicației](docs/architecture.md)
 * [Planul de implementare](docs/implementation-plan.md)
-* [Wireframes](docs/wireframes/)
+* [Wireframes (Figma, desktop)](https://www.figma.com/design/ldO7M0oPRCLHaKdcofjd3D)

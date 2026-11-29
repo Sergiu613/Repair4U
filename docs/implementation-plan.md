@@ -37,10 +37,10 @@ Pentru a dezvolta, am ales tehnologii cu care echipa noastră a mai lucrat în t
 ## Prioritizarea activităților și planul de implementare
 | Etapă | Funcționalitate | Descriere pe scurt | Prioritate |
 | :--- | :--- | :--- | :--- |
-| **1** | **Sistem Login și Roluri** | Crearea conturilor (Administrator, Angajat, Client) cu drepturi diferite de acces pe pagini | Maximă |
+| **1** | **Sistem Login și Roluri** | Conturi pentru Administrator, Angajat și Client, cu drepturi diferite de acces pe pagini. Clienții își creează singuri contul | Maximă |
 | **2** | **Creare Comandă Nouă** | Angajatul înregistrează dispozitivul defect, datele clientului și problema reclamată | Maximă |
-| **3** | **Urmărire Status Reparație** | Clientul verifică online în ce stadiu este dispozitivul său ("În lucru", "Așteaptă piese") | Ridicată |
+| **3** | **Urmărire Status Reparație** | Clientul își adaugă comanda în cont (ID + telefon) și vede în ce stadiu este dispozitivul său ("În diagnosticare", "În așteptare piese", "În reparație" etc.) | Ridicată |
 | **4** | **Gestiune Inventar Piese** | Administratorul poate adăuga, edita sau șterge piesele de schimb din baza de date | Ridicată |
 | **5** | **Alerte de Stoc Limitat** | Sistemul atenționează vizual angajații când o piesă ajunge la o cantitate minimă | Medie |
-| **6** | **Notificări prin E-mail** | Trimiterea unui mesaj automat clientului în momentul în care reparația este finalizată | Scăzută |
+| **6** | **Notificări prin E-mail** | Trimiterea unui mesaj automat clientului când se schimbă statusul reparației | Scăzută |
 | **7** | **Rapoarte de Activitate** | Generarea unui istoric vizual cu numărul de reparații finalizate în ultima lună | Scăzută |
