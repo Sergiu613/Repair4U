@@ -1,4 +1,4 @@
-// iconite simple, aceleasi desene ca in figma (grila de 16px)
+
 function Icon({ size = 16, children, ...rest }) {
   return (
     <svg
@@ -48,5 +48,18 @@ export const SearchIcon = (p) => (
   <Icon {...p}>
     <circle cx="7" cy="7" r="4.75" />
     <path d="m10.5 10.5 3.25 3.25" />
+  </Icon>
+);
+
+export const ChevronDownIcon = (p) => (
+  <Icon {...p}>
+    <path d="m4 6 4 4 4-4" />
+  </Icon>
+);
+
+export const WarningIcon = (p) => (
+  <Icon {...p}>
+    <path d="M8 2.5 14 13H2L8 2.5Z" />
+    <path d="M8 6.5v3M8 11.25v.01" />
   </Icon>
 );

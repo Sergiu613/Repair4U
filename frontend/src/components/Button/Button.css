@@ -1,0 +1,126 @@
+.btn {
+  height: 40px;
+  padding: 0 16px;
+  gap: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+.btn--s {
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+/* primary */
+.btn--primary {
+  background: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+}
+
+.btn--primary:not(:disabled):hover {
+  background: var(--color-accent-primary-hover);
+}
+
+.btn--primary:disabled:not(.btn--loading) {
+  opacity: 0.4;
+}
+
+/* secondary */
+.btn--secondary {
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.btn--secondary:not(:disabled):hover {
+  background: var(--color-bg-table-header);
+}
+
+.btn--secondary:disabled:not(.btn--loading) {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+  color: var(--color-text-muted);
+}
+
+/* danger */
+.btn--danger {
+  background: var(--color-danger-subtle);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+}
+
+.btn--danger:not(:disabled):hover {
+  background: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
+  color: var(--color-text-inverse);
+}
+
+.btn--danger:disabled:not(.btn--loading) {
+  opacity: 0.55;
+  color: var(--color-text-muted);
+}
+
+/* ghost */
+.btn--ghost {
+  background: transparent;
+  color: var(--color-text-link);
+}
+
+.btn--ghost:not(:disabled):hover {
+  background: var(--color-accent-subtle);
+}
+
+.btn--ghost:disabled:not(.btn--loading) {
+  color: var(--color-text-muted);
+}
+
+/* loading */
+.btn--loading {
+  cursor: progress;
+}
+
+.btn__spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;
+}
+
+/* la primary spinnerul e alb, la restul in culoarea accentului */
+.btn--secondary .btn__spinner {
+  border-color: var(--color-accent-primary);
+  border-top-color: transparent;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

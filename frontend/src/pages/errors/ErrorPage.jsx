@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Button from '../../components/Button/Button.jsx';
 import './ErrorPage.css';
 
 export default function ErrorPage({ code, icon, title, message, action }) {
@@ -9,9 +9,7 @@ export default function ErrorPage({ code, icon, title, message, action }) {
       <h1 className="text-h1">{title}</h1>
       <p className="text-large text-secondary error-page__message">{message}</p>
       {action && (
-        <Link to={action.to} className="temp-button">
-          {action.label}
-        </Link>
+        <Button to={action.to}>{action.label}</Button>
       )}
     </div>
   );

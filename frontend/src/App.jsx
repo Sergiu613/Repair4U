@@ -7,7 +7,6 @@ import Placeholder from './pages/Placeholder.jsx';
 import NotFoundPage from './pages/errors/NotFoundPage.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { HOME_BY_ROLE } from './constants/roles.js';
-import './App.css';
 
 function HomeRedirect() {
   const { user } = useAuth();
