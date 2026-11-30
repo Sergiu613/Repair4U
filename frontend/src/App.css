@@ -1,0 +1,19 @@
+/* buton provizoriu, il inlocuim cu componenta Button in etapa 2 */
+.temp-button {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.temp-button:hover {
+  background: var(--color-accent-primary-hover);
+  text-decoration: none;
+}

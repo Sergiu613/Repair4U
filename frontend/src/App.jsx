@@ -1,0 +1,50 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AppLayout from './layouts/AppLayout.jsx';
+import AuthLayout from './layouts/AuthLayout.jsx';
+import ProtectedRoute from './routes/ProtectedRoute.jsx';
+import LoginPage from './pages/auth/LoginPage.jsx';
+import Placeholder from './pages/Placeholder.jsx';
+import NotFoundPage from './pages/errors/NotFoundPage.jsx';
+import { useAuth } from './context/AuthContext.jsx';
+import { HOME_BY_ROLE } from './constants/roles.js';
+import './App.css';
+
+function HomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user ? HOME_BY_ROLE[user.rol] : '/login'} replace />;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomeRedirect />} />
+
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/creare-cont" element={<Placeholder title="Creează cont" stage={3} />} />
+      </Route>
+
+      <Route element={<AppLayout />}>
+        <Route element={<ProtectedRoute roles={['client']} />}>
+          <Route path="/comenzile-mele" element={<Placeholder title="Comenzile mele" stage={5} />} />
+          <Route path="/comenzile-mele/:id" element={<Placeholder title="Detalii comandă" stage={5} />} />
+        </Route>
+
+        <Route element={<ProtectedRoute roles={['angajat', 'admin']} />}>
+          <Route path="/comenzi" element={<Placeholder title="Comenzi de reparație" stage={4} />} />
+          <Route path="/comenzi/noua" element={<Placeholder title="Comandă nouă" stage={4} />} />
+          <Route path="/comenzi/:id" element={<Placeholder title="Detalii comandă" stage={4} />} />
+          <Route path="/inventar" element={<Placeholder title="Inventar" stage={6} />} />
+        </Route>
+
+        <Route element={<ProtectedRoute roles={['admin']} />}>
+          <Route path="/panou" element={<Placeholder title="Panou administrator" stage={6} />} />
+          <Route path="/categorii" element={<Placeholder title="Categorii" stage={6} />} />
+          <Route path="/utilizatori" element={<Placeholder title="Utilizatori" stage={6} />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
