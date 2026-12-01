@@ -1,0 +1,113 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field__label {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.field__control {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.field__control::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field__control:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-focus), var(--shadow-focus);
+}
+
+.field--error .field__control {
+  border-color: var(--color-danger-solid);
+  box-shadow: inset 0 0 0 0.5px var(--color-danger-solid);
+}
+
+.field--error .field__control:focus {
+  box-shadow: inset 0 0 0 0.5px var(--color-danger-solid), 0 0 0 3px rgba(196, 49, 75, 0.2);
+}
+
+.field__control:disabled {
+  background: var(--color-bg-table-header);
+  border-color: var(--color-border-default);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.field--disabled .field__label {
+  color: var(--color-text-muted);
+}
+
+.field__control--textarea {
+  height: auto;
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.field__wrap {
+  position: relative;
+}
+
+.field__icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.field__icon--left {
+  left: 12px;
+}
+
+.field__icon--right {
+  right: 12px;
+}
+
+.field__control--search {
+  padding-left: 36px;
+}
+
+.field__control--search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.field__control--select {
+  padding-right: 36px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.field__control--select:invalid {
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-danger-text);
+}
+
+.field__error svg {
+  flex-shrink: 0;
+}
