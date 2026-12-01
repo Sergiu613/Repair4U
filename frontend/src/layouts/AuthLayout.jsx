@@ -1,6 +1,8 @@
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import Logo from '../components/Logo/Logo.jsx';
 import { CheckIcon } from '../components/icons.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { HOME_BY_ROLE } from '../constants/roles.js';
 import './AuthLayout.css';
 
 const BENEFICII = [
@@ -10,6 +12,11 @@ const BENEFICII = [
 ];
 
 export default function AuthLayout() {
+  const { user, ready } = useAuth();
+
+  if (!ready) return null;
+  if (user) return <Navigate to={HOME_BY_ROLE[user.rol]} replace />;
+
   return (
     <div className="auth-layout">
       <aside className="auth-layout__hero">

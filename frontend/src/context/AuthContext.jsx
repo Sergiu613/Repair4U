@@ -1,32 +1,47 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import * as authApi from '../api/auth.js';
+import { getToken, setToken, setUnauthorizedHandler } from '../api/client.js';
 
-// deocamdata userul e simulat
 const AuthContext = createContext(null);
-const STORAGE_KEY = 'repair4u_user';
-
-function readUser() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return null;
-  }
-}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readUser);
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(!getToken());
 
-  function loginAs(newUser) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-    setUser(newUser);
+  const logout = useCallback(() => {
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+  }, [logout]);
+
+  useEffect(() => {
+    if (!getToken()) return;
+    authApi
+      .getMe()
+      .then(setUser)
+      .catch(logout)
+      .finally(() => setReady(true));
+  }, [logout]);
+
+  async function login(email, parola) {
+    const { token, user } = await authApi.login(email, parola);
+    setToken(token);
+    setUser(user);
+    return user;
   }
 
-  function logout() {
-    localStorage.removeItem(STORAGE_KEY);
-    setUser(null);
+  async function register(nume, email, parola) {
+    const { token, user } = await authApi.register(nume, email, parola);
+    setToken(token);
+    setUser(user);
+    return user;
   }
 
   return (
-    <AuthContext.Provider value={{ user, loginAs, logout }}>
+    <AuthContext.Provider value={{ user, ready, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

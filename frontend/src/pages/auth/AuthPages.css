@@ -1,0 +1,20 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-form__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-form__switch {
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.auth-form__switch a {
+  font-weight: 600;
+}
