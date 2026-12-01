@@ -1,16 +1,3 @@
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.page-header__title {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 .orders-filters {
   display: flex;
   align-items: flex-end;
