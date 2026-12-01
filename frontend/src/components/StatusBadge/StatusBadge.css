@@ -1,0 +1,65 @@
+.status-badge {
+  height: 24px;
+  padding: 0 10px;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.status-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.status-badge--l {
+  height: 32px;
+  padding: 0 14px;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+.status-badge--l .status-badge__dot {
+  width: 8px;
+  height: 8px;
+}
+
+.status-badge--primita {
+  background: var(--color-status-primita-bg);
+  color: var(--color-status-primita-fg);
+}
+
+.status-badge--diagnosticare {
+  background: var(--color-status-diagnosticare-bg);
+  color: var(--color-status-diagnosticare-fg);
+}
+
+.status-badge--asteptare {
+  background: var(--color-status-asteptare-bg);
+  color: var(--color-status-asteptare-fg);
+}
+
+.status-badge--reparatie {
+  background: var(--color-status-reparatie-bg);
+  color: var(--color-status-reparatie-fg);
+}
+
+.status-badge--finalizata {
+  background: var(--color-status-finalizata-bg);
+  color: var(--color-status-finalizata-fg);
+}
+
+.status-badge--predata {
+  background: var(--color-status-predata-bg);
+  color: var(--color-status-predata-fg);
+}

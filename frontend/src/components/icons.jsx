@@ -64,6 +64,31 @@ export const InfoIcon = (p) => (
   </Icon>
 );
 
+export const ChevronLeftIcon = (p) => (
+  <Icon {...p}>
+    <path d="m10 4-4 4 4 4" />
+  </Icon>
+);
+
+export const ChevronRightIcon = (p) => (
+  <Icon {...p}>
+    <path d="m6 4 4 4-4 4" />
+  </Icon>
+);
+
+export const BoxIcon = (p) => (
+  <Icon {...p}>
+    <path d="M2.5 5 8 2.5 13.5 5v6L8 13.5 2.5 11V5Z" />
+    <path d="M2.5 5 8 7.5 13.5 5M8 7.5v6" />
+  </Icon>
+);
+
+export const PlusIcon = (p) => (
+  <Icon {...p}>
+    <path d="M8 3v10M3 8h10" />
+  </Icon>
+);
+
 export const ChevronDownIcon = (p) => (
   <Icon {...p}>
     <path d="m4 6 4 4 4-4" />
