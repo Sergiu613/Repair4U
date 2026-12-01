@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom';
 import './Button.css';
 
-// variant: primary | secondary | danger | ghost, size: m | s
-// cu "to" devine link, arata la fel
 export default function Button({
   variant = 'primary',
   size = 'm',

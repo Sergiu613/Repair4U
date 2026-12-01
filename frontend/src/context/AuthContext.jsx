@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 
-// deocamdata userul e simulat, login-ul real vine in etapa 3
+// deocamdata userul e simulat
 const AuthContext = createContext(null);
 const STORAGE_KEY = 'repair4u_user';
 

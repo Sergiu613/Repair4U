@@ -21,7 +21,7 @@
   --color-text-inverse: #ffffff;
   --color-text-link: #4b32c3;
 
-  /* logo si accent */
+  /* logo */
   --color-brand-logo: #d58be6;
   --color-accent-primary: #35209a;
   --color-accent-primary-hover: #271577;
@@ -42,7 +42,7 @@
   --color-info-text: #1f4fa8;
   --color-info-border: #bcd0f7;
 
-  /* statusurile comenzii, aceleasi culori peste tot */
+  /* statusurile comenzii */
   --color-status-primita-bg: var(--color-info-subtle);
   --color-status-primita-fg: var(--color-info-text);
   --color-status-diagnosticare-bg: #efe7ff;
@@ -56,7 +56,7 @@
   --color-status-predata-bg: #e9e6ee;
   --color-status-predata-fg: #3f3650;
 
-  /* tipografie */
+  /* text */
   --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* colturi */
@@ -67,7 +67,7 @@
   --radius-2xl: 20px;
   --radius-full: 999px;
 
-  /* umbre, ca in figma */
+  /* umbre */
   --shadow-card: 0 1px 2px rgba(30, 21, 41, 0.05), 0 4px 16px rgba(30, 21, 41, 0.05);
   --shadow-modal: 0 4px 12px rgba(30, 21, 41, 0.1), 0 24px 48px rgba(30, 21, 41, 0.18);
   --shadow-toast: 0 8px 24px rgba(30, 21, 41, 0.12);

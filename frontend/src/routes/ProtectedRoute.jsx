@@ -2,7 +2,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import ForbiddenPage from '../pages/errors/ForbiddenPage.jsx';
 
-// fara login -> /login, rol gresit -> 403
+// fara login 403
 export default function ProtectedRoute({ roles }) {
   const { user } = useAuth();
 

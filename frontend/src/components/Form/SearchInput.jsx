@@ -1,7 +1,6 @@
 import Field from './Field.jsx';
 import { SearchIcon } from '../icons.jsx';
 
-// de obicei fara eticheta, asa ca punem aria-label din placeholder
 export default function SearchInput({ label, error, disabled, id, className, placeholder = 'Caută', ...rest }) {
   return (
     <Field label={label} error={error} disabled={disabled} id={id} className={className}>

@@ -1,7 +1,6 @@
 import Field from './Field.jsx';
 import { ChevronDownIcon } from '../icons.jsx';
 
-// options: [{ value, label }], placeholder apare ca prima optiune goala
 export default function Select({ label, error, disabled, id, className, options = [], placeholder, ...rest }) {
   return (
     <Field label={label} error={error} disabled={disabled} id={id} className={className}>

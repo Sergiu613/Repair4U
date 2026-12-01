@@ -28,7 +28,6 @@
   color: var(--color-text-muted);
 }
 
-/* in figma conturul la focus e 1.5px, adaugam inca 0.5px cu inset ca sa nu se miste nimic */
 .field__control:focus {
   outline: none;
   border-color: var(--color-border-focus);
@@ -62,7 +61,6 @@
   resize: vertical;
 }
 
-/* iconite in interiorul campului (cautare, sageata la select) */
 .field__wrap {
   position: relative;
 }
@@ -87,7 +85,6 @@
   padding-left: 36px;
 }
 
-/* scoatem x-ul pus de browser la type=search */
 .field__control--search::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }

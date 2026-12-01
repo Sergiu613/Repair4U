@@ -1,5 +1,4 @@
-// statusurile din CF-04, in ordine
-// key e folosit pentru culorile din css (--color-status-<key>-bg)
+// statusurile 
 export const STATUSES = [
   { value: 'Primită', key: 'primita' },
   { value: 'În diagnosticare', key: 'diagnosticare' },

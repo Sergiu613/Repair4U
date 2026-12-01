@@ -48,7 +48,7 @@ textarea {
   box-shadow: var(--shadow-focus);
 }
 
-/* tipografie, la fel ca stilurile de text din figma */
+/* text */
 .text-h1 {
   font-size: 28px;
   line-height: 36px;

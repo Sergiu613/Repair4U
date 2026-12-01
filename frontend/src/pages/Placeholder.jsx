@@ -1,4 +1,4 @@
-// pagina temporara pana facem ecranul adevarat
+// pagina temporara 
 export default function Placeholder({ title, stage }) {
   return (
     <>

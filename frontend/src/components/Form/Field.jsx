@@ -2,8 +2,7 @@ import { useId } from 'react';
 import { WarningIcon } from '../icons.jsx';
 import './Form.css';
 
-// eticheta + control + mesajul de eroare, comun pentru toate campurile
-// children primeste props-urile de accesibilitate pentru control
+
 export default function Field({ label, error, disabled, id, className = '', children }) {
   const autoId = useId();
   const fieldId = id ?? autoId;

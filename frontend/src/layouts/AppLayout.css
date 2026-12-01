@@ -6,7 +6,7 @@
   gap: 24px;
 }
 
-/* cardul alb in care sta continutul fiecarei pagini */
+/* background */
 .app-layout__content {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border-default);
