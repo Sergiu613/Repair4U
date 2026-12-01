@@ -3,13 +3,16 @@ import AppLayout from './layouts/AppLayout.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import LoginPage from './pages/auth/LoginPage.jsx';
+import RegisterPage from './pages/auth/RegisterPage.jsx';
 import Placeholder from './pages/Placeholder.jsx';
+import OrdersPage from './pages/angajat/OrdersPage.jsx';
 import NotFoundPage from './pages/errors/NotFoundPage.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { HOME_BY_ROLE } from './constants/roles.js';
 
 function HomeRedirect() {
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
+  if (!ready) return null;
   return <Navigate to={user ? HOME_BY_ROLE[user.rol] : '/login'} replace />;
 }
 
@@ -20,7 +23,7 @@ export default function App() {
 
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/creare-cont" element={<Placeholder title="Creează cont" stage={3} />} />
+        <Route path="/creare-cont" element={<RegisterPage />} />
       </Route>
 
       <Route element={<AppLayout />}>
@@ -30,7 +33,7 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute roles={['angajat', 'admin']} />}>
-          <Route path="/comenzi" element={<Placeholder title="Comenzi de reparație" stage={4} />} />
+          <Route path="/comenzi" element={<OrdersPage />} />
           <Route path="/comenzi/noua" element={<Placeholder title="Comandă nouă" stage={4} />} />
           <Route path="/comenzi/:id" element={<Placeholder title="Detalii comandă" stage={4} />} />
           <Route path="/inventar" element={<Placeholder title="Inventar" stage={6} />} />
