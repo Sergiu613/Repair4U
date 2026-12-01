@@ -51,6 +51,19 @@ export const SearchIcon = (p) => (
   </Icon>
 );
 
+export const CloseIcon = (p) => (
+  <Icon {...p}>
+    <path d="m4 4 8 8M12 4l-8 8" />
+  </Icon>
+);
+
+export const InfoIcon = (p) => (
+  <Icon {...p}>
+    <circle cx="8" cy="8" r="6" />
+    <path d="M8 7.5v3.5M8 5.25v.01" />
+  </Icon>
+);
+
 export const ChevronDownIcon = (p) => (
   <Icon {...p}>
     <path d="m4 6 4 4 4-4" />
