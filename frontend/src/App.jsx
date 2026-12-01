@@ -7,6 +7,7 @@ import RegisterPage from './pages/auth/RegisterPage.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import OrdersPage from './pages/angajat/OrdersPage.jsx';
 import NewOrderPage from './pages/angajat/NewOrderPage.jsx';
+import OrderDetailsPage from './pages/angajat/OrderDetailsPage.jsx';
 import NotFoundPage from './pages/errors/NotFoundPage.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { HOME_BY_ROLE } from './constants/roles.js';
@@ -36,7 +37,7 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['angajat', 'admin']} />}>
           <Route path="/comenzi" element={<OrdersPage />} />
           <Route path="/comenzi/noua" element={<NewOrderPage />} />
-          <Route path="/comenzi/:id" element={<Placeholder title="Detalii comandă" stage={4} />} />
+          <Route path="/comenzi/:id" element={<OrderDetailsPage />} />
           <Route path="/inventar" element={<Placeholder title="Inventar" stage={6} />} />
         </Route>
 
