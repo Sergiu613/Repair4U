@@ -9,6 +9,7 @@ import NewOrderPage from './pages/angajat/NewOrderPage.jsx';
 import OrderDetailsPage from './pages/angajat/OrderDetailsPage.jsx';
 import MyOrdersPage from './pages/client/MyOrdersPage.jsx';
 import ClientOrderDetailsPage from './pages/client/ClientOrderDetailsPage.jsx';
+import UsersPage from './pages/admin/UsersPage.jsx';
 import NotFoundPage from './pages/errors/NotFoundPage.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { HOME_BY_ROLE } from './constants/roles.js';
@@ -39,6 +40,10 @@ export default function App() {
           <Route path="/comenzi" element={<OrdersPage />} />
           <Route path="/comenzi/noua" element={<NewOrderPage />} />
           <Route path="/comenzi/:id" element={<OrderDetailsPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute roles={['admin']} />}>
+          <Route path="/utilizatori" element={<UsersPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

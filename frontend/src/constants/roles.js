@@ -13,5 +13,8 @@ export const HOME_BY_ROLE = {
 export const NAV_BY_ROLE = {
   client: [{ to: '/comenzile-mele', label: 'Comenzile mele' }],
   angajat: [{ to: '/comenzi', label: 'Comenzi' }],
-  admin: [{ to: '/comenzi', label: 'Comenzi' }],
+  admin: [
+    { to: '/comenzi', label: 'Comenzi' },
+    { to: '/utilizatori', label: 'Utilizatori' },
+  ],
 };

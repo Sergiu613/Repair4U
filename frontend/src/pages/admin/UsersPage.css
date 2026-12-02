@@ -1,0 +1,35 @@
+.users-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.users-filters__search {
+  width: 420px;
+}
+
+.users-filters__role {
+  width: 260px;
+}
+
+.users-row__name {
+  font-weight: 500;
+}
+
+.users-row--inactive .users-row__name,
+.users-row--inactive .table__muted {
+  color: var(--color-text-muted);
+}
+
+.users-row__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.change-role__user {
+  padding: 16px;
+  gap: 16px 40px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
