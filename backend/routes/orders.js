@@ -22,7 +22,7 @@ function parsePositiveInt(value) {
 }
 
 function normalizePhone(phone) {
-  return String(phone).replace(/[\s\-()]/g, '').trim();
+  return String(phone).replace(/\s+/g, '');
 }
 
 async function getOrderHistory(orderId) {
@@ -158,30 +158,31 @@ router.post('/claim', verifyToken, requireRole('client'), async (req, res, next)
   try {
     const { order_id, telefon } = req.body || {};
 
-    const orderId = parsePositiveInt(order_id);
-    if (!orderId) {
-      return res.status(400).json({ error: 'ID-ul comenzii (order_id) este invalid.' });
+    if (
+      order_id === undefined ||
+      order_id === null ||
+      String(order_id).trim() === '' ||
+      typeof telefon !== 'string' ||
+      !telefon.trim()
+    ) {
+      return res.status(400).json({
+        error: 'ID-ul comenzii și numărul de telefon sunt obligatorii.',
+      });
     }
 
-    if (typeof telefon !== 'string' || !telefon.trim()) {
-      return res.status(400).json({ error: 'Numărul de telefon este obligatoriu.' });
+    const claimError = 'ID-ul comenzii sau telefonul nu corespund.';
+    const orderId = parsePositiveInt(order_id);
+    if (!orderId) {
+      return res.status(400).json({ error: claimError });
     }
 
     const order = await get('SELECT * FROM Orders WHERE id = ?', [orderId]);
-    if (!order) {
-      return res.status(404).json({ error: 'Comanda nu a fost găsită.' });
-    }
-
-    if (normalizePhone(order.telefon_client) !== normalizePhone(telefon)) {
-      return res.status(400).json({
-        error: 'Numărul de telefon nu corespunde cu cel al comenzii.',
-      });
-    }
-
-    if (order.id_client !== null && order.id_client !== req.user.id) {
-      return res.status(409).json({
-        error: 'Această comandă este deja asociată altui cont.',
-      });
+    if (
+      !order ||
+      normalizePhone(order.telefon_client) !== normalizePhone(telefon) ||
+      (order.id_client !== null && order.id_client !== req.user.id)
+    ) {
+      return res.status(400).json({ error: claimError });
     }
 
     if (order.id_client === req.user.id) {
