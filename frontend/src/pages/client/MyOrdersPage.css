@@ -1,0 +1,15 @@
+.my-orders__search {
+  width: 360px;
+}
+
+.my-orders__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.my-orders__empty {
+  padding: 64px 0;
+  display: flex;
+  justify-content: center;
+}

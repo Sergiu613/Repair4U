@@ -1,0 +1,25 @@
+.client-order__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.client-order__progress {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+
+.client-order__details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.client-order__problem {
+  gap: 12px;
+}
