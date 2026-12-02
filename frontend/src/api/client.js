@@ -42,7 +42,8 @@ export async function api(path, { method = 'GET', body } = {}) {
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    if (res.status === 401 && token && onUnauthorized) onUnauthorized();
+    const kicked = res.status === 401 || (res.status === 403 && data?.error === 'Cont dezactivat');
+    if (kicked && token && onUnauthorized) onUnauthorized();
     throw new ApiError(res.status, data?.error ?? 'A apărut o eroare neașteptată.');
   }
 

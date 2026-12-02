@@ -1,0 +1,36 @@
+.confirm-dialog {
+  width: 440px;
+  max-width: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-modal);
+}
+
+.confirm-dialog__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-dialog__icon--pericol {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-text);
+}
+
+.confirm-dialog__icon--neutru {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-primary);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
