@@ -13,6 +13,8 @@ const VALID_STATUSES = [
   'Predată',
 ];
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function parsePositiveInt(value) {
   const num = Number(value);
   if (!Number.isInteger(num) || num <= 0) {
@@ -23,6 +25,14 @@ function parsePositiveInt(value) {
 
 function normalizePhone(phone) {
   return String(phone).replace(/\s+/g, '');
+}
+
+function stripInternalNotes(order) {
+  if (!order) {
+    return order;
+  }
+  const { note_interne, ...clientOrder } = order;
+  return clientOrder;
 }
 
 async function getOrderHistory(orderId) {
@@ -42,10 +52,12 @@ router.post('/', verifyToken, requireRole('angajat', 'admin'), async (req, res, 
     const {
       nume_client,
       telefon_client,
+      email_client,
       tip_dispozitiv,
       marca,
       model,
       descriere_problema,
+      note_interne,
     } = req.body || {};
 
     const requiredFields = {
@@ -65,25 +77,60 @@ router.post('/', verifyToken, requireRole('angajat', 'admin'), async (req, res, 
       }
     }
 
+    let normalizedEmail = null;
+    if (email_client !== undefined && email_client !== null) {
+      if (typeof email_client !== 'string') {
+        return res.status(400).json({
+          error: 'Adresa de email a clientului nu este validă.',
+        });
+      }
+      const trimmedEmail = email_client.trim();
+      if (trimmedEmail !== '') {
+        if (!EMAIL_REGEX.test(trimmedEmail)) {
+          return res.status(400).json({
+            error: 'Adresa de email a clientului nu este validă.',
+          });
+        }
+        normalizedEmail = trimmedEmail.toLowerCase();
+      }
+    }
+
+    let normalizedNotes = null;
+    if (note_interne !== undefined && note_interne !== null) {
+      if (typeof note_interne !== 'string') {
+        return res.status(400).json({
+          error: "Câmpul 'note_interne' trebuie să fie de tip text.",
+        });
+      }
+      const trimmedNotes = note_interne.trim();
+      if (trimmedNotes !== '') {
+        normalizedNotes = trimmedNotes;
+      }
+    }
+
     const initialStatus = 'Primită';
 
     const result = await run(
       `INSERT INTO Orders (
         nume_client,
         telefon_client,
+        email_client,
         tip_dispozitiv,
         marca,
         model,
         descriere_problema,
+        note_interne,
         status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         nume_client.trim(),
         telefon_client.trim(),
+        normalizedEmail,
         tip_dispozitiv.trim(),
         marca.trim(),
         model.trim(),
         descriere_problema.trim(),
+        normalizedNotes,
         initialStatus,
       ]
     );
@@ -147,7 +194,7 @@ router.get('/my', verifyToken, requireRole('client'), async (req, res, next) => 
       'SELECT * FROM Orders WHERE id_client = ? ORDER BY id DESC',
       [req.user.id]
     );
-    return res.status(200).json(orders);
+    return res.status(200).json(orders.map(stripInternalNotes));
   } catch (err) {
     next(err);
   }
@@ -188,7 +235,7 @@ router.post('/claim', verifyToken, requireRole('client'), async (req, res, next)
     if (order.id_client === req.user.id) {
       return res.status(200).json({
         message: 'Comanda este deja asociată contului tău.',
-        order,
+        order: stripInternalNotes(order),
       });
     }
 
@@ -201,7 +248,7 @@ router.post('/claim', verifyToken, requireRole('client'), async (req, res, next)
 
     return res.status(200).json({
       message: 'Comanda a fost asociată contului tău.',
-      order: updatedOrder,
+      order: stripInternalNotes(updatedOrder),
     });
   } catch (err) {
     next(err);
@@ -228,8 +275,51 @@ router.get('/:id', verifyToken, async (req, res, next) => {
     }
 
     const history = await getOrderHistory(orderId);
+    const responseOrder = req.user.rol === 'client' ? stripInternalNotes(order) : order;
 
-    return res.status(200).json({ ...order, history });
+    return res.status(200).json({ ...responseOrder, history });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PATCH /api/orders/:id/notes (angajat, admin)
+router.patch('/:id/notes', verifyToken, requireRole('angajat', 'admin'), async (req, res, next) => {
+  try {
+    const orderId = parsePositiveInt(req.params.id);
+    if (!orderId) {
+      return res.status(400).json({ error: 'ID comandă invalid.' });
+    }
+
+    if (!req.body || !Object.prototype.hasOwnProperty.call(req.body, 'note_interne')) {
+      return res.status(400).json({ error: "Câmpul 'note_interne' este obligatoriu." });
+    }
+
+    const { note_interne } = req.body;
+    let normalizedNotes = null;
+    if (note_interne !== null) {
+      if (typeof note_interne !== 'string') {
+        return res.status(400).json({
+          error: "Câmpul 'note_interne' trebuie să fie de tip text sau null.",
+        });
+      }
+      const trimmedNotes = note_interne.trim();
+      normalizedNotes = trimmedNotes === '' ? null : trimmedNotes;
+    }
+
+    const existingOrder = await get('SELECT * FROM Orders WHERE id = ?', [orderId]);
+    if (!existingOrder) {
+      return res.status(404).json({ error: 'Comanda nu a fost găsită.' });
+    }
+
+    await run(
+      'UPDATE Orders SET note_interne = ?, udata = CURRENT_TIMESTAMP WHERE id = ?',
+      [normalizedNotes, orderId]
+    );
+
+    const updatedOrder = await get('SELECT * FROM Orders WHERE id = ?', [orderId]);
+
+    return res.status(200).json(updatedOrder);
   } catch (err) {
     next(err);
   }
