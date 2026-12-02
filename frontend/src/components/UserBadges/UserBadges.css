@@ -1,0 +1,51 @@
+.user-badge {
+  height: 22px;
+  padding: 0 10px;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.user-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.user-badge--admin {
+  background: var(--color-bg-nav);
+  color: var(--color-text-inverse);
+}
+
+.user-badge--angajat {
+  background: var(--color-accent-subtle);
+  color: var(--color-text-link);
+}
+
+.user-badge--client {
+  background: var(--color-bg-table-header);
+  color: var(--color-text-secondary);
+}
+
+.user-badge--activ {
+  background: var(--color-success-subtle);
+  color: var(--color-success-text);
+}
+
+.user-badge--activ .user-badge__dot {
+  background: var(--color-success-text);
+}
+
+.user-badge--dezactivat {
+  background: var(--color-status-predata-bg);
+  color: var(--color-text-secondary);
+}
+
+.user-badge--dezactivat .user-badge__dot {
+  background: var(--color-text-muted);
+}

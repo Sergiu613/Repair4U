@@ -5,12 +5,6 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { HOME_BY_ROLE } from '../constants/roles.js';
 import './AuthLayout.css';
 
-const BENEFICII = [
-  'Status comandă în timp real',
-  'Alerte automate pentru stoc',
-  'Acces separat pentru client, angajat și administrator',
-];
-
 export default function AuthLayout() {
   const { user, ready } = useAuth();
 
@@ -28,22 +22,15 @@ export default function AuthLayout() {
             de la primire la predare.
           </h1>
           <p className="text-large auth-layout__subtitle">
-            Gestionează comenzile, piesele și clienții dintr-un singur loc.
+            Gestionează comenzile și clienții dintr-un singur loc.
           </p>
-          <ul className="auth-layout__benefits">
-            {BENEFICII.map((b) => (
-              <li key={b}>
-                <span className="auth-layout__check">
-                  <CheckIcon size={14} />
-                </span>
-                {b}
-              </li>
-            ))}
-          </ul>
+          <p className="auth-layout__benefit">
+            <span className="auth-layout__check">
+              <CheckIcon size={14} />
+            </span>
+            Status comandă în timp real
+          </p>
         </div>
-        <p className="text-small auth-layout__footer">
-          © 2026 Repair4U · Service de reparații telefoane și calculatoare
-        </p>
       </aside>
 
       <section className="auth-layout__form">

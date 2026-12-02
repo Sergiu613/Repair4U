@@ -90,12 +90,6 @@ export const BoxIcon = (p) => (
   </Icon>
 );
 
-export const PlusIcon = (p) => (
-  <Icon {...p}>
-    <path d="M8 3v10M3 8h10" />
-  </Icon>
-);
-
 export const ChevronDownIcon = (p) => (
   <Icon {...p}>
     <path d="m4 6 4 4 4-4" />

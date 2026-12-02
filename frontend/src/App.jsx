@@ -4,12 +4,12 @@ import AuthLayout from './layouts/AuthLayout.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import LoginPage from './pages/auth/LoginPage.jsx';
 import RegisterPage from './pages/auth/RegisterPage.jsx';
-import Placeholder from './pages/Placeholder.jsx';
 import OrdersPage from './pages/angajat/OrdersPage.jsx';
 import NewOrderPage from './pages/angajat/NewOrderPage.jsx';
 import OrderDetailsPage from './pages/angajat/OrderDetailsPage.jsx';
 import MyOrdersPage from './pages/client/MyOrdersPage.jsx';
 import ClientOrderDetailsPage from './pages/client/ClientOrderDetailsPage.jsx';
+import UsersPage from './pages/admin/UsersPage.jsx';
 import NotFoundPage from './pages/errors/NotFoundPage.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { HOME_BY_ROLE } from './constants/roles.js';
@@ -40,13 +40,10 @@ export default function App() {
           <Route path="/comenzi" element={<OrdersPage />} />
           <Route path="/comenzi/noua" element={<NewOrderPage />} />
           <Route path="/comenzi/:id" element={<OrderDetailsPage />} />
-          <Route path="/inventar" element={<Placeholder title="Inventar" stage={6} />} />
         </Route>
 
         <Route element={<ProtectedRoute roles={['admin']} />}>
-          <Route path="/panou" element={<Placeholder title="Panou administrator" stage={6} />} />
-          <Route path="/categorii" element={<Placeholder title="Categorii" stage={6} />} />
-          <Route path="/utilizatori" element={<Placeholder title="Utilizatori" stage={6} />} />
+          <Route path="/utilizatori" element={<UsersPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
