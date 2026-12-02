@@ -66,15 +66,28 @@ async function initDatabase() {
       id_client INTEGER NULL REFERENCES Users(id),
       nume_client TEXT NOT NULL,
       telefon_client TEXT NOT NULL,
+      email_client TEXT NULL,
       tip_dispozitiv TEXT NOT NULL,
       marca TEXT NOT NULL,
       model TEXT NOT NULL,
       descriere_problema TEXT NOT NULL,
+      note_interne TEXT NULL,
       status TEXT NOT NULL DEFAULT 'Primită',
       data DATETIME DEFAULT CURRENT_TIMESTAMP,
       udata DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  const orderColumns = await all('PRAGMA table_info(Orders)');
+  const orderColumnNames = new Set(orderColumns.map((col) => col.name));
+
+  if (!orderColumnNames.has('email_client')) {
+    await run('ALTER TABLE Orders ADD COLUMN email_client TEXT');
+  }
+
+  if (!orderColumnNames.has('note_interne')) {
+    await run('ALTER TABLE Orders ADD COLUMN note_interne TEXT');
+  }
 
   await run(`
     CREATE TABLE IF NOT EXISTS Order_Status_History (
