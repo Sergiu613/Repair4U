@@ -17,6 +17,14 @@ export function formatDateTime(value) {
   });
 }
 
+export function formatDateLong(value) {
+  const date = parseDbDate(value);
+  if (!date) return '—';
+  const day = date.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+  const time = date.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+  return `${day}, ${time}`;
+}
+
 export function formatDevice(order) {
   return [order.marca, order.model].filter(Boolean).join(' ') || order.tip_dispozitiv;
 }

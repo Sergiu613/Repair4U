@@ -51,6 +51,13 @@ export const SearchIcon = (p) => (
   </Icon>
 );
 
+export const ClockIcon = (p) => (
+  <Icon {...p}>
+    <circle cx="8" cy="8" r="6" />
+    <path d="M8 4.75V8l2 1.5" />
+  </Icon>
+);
+
 export const CloseIcon = (p) => (
   <Icon {...p}>
     <path d="m4 4 8 8M12 4l-8 8" />
