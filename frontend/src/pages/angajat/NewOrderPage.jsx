@@ -13,9 +13,12 @@ import './NewOrderPage.css';
 
 const DEVICE_TYPES = ['Smartphone', 'Tabletă', 'Laptop', 'PC', 'Altul'].map((t) => ({ value: t, label: t }));
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const EMPTY = {
   nume_client: '',
   telefon_client: '',
+  email_client: '',
   tip_dispozitiv: '',
   marca: '',
   model: '',
@@ -27,6 +30,9 @@ function validate(form) {
   if (!form.nume_client.trim()) errors.nume_client = 'Introdu numele clientului.';
   if (form.telefon_client.replace(/\D/g, '').length !== 10) {
     errors.telefon_client = 'Introdu un număr de telefon valid (10 cifre).';
+  }
+  if (form.email_client.trim() && !EMAIL_REGEX.test(form.email_client.trim())) {
+    errors.email_client = 'Adresa de email nu este validă.';
   }
   if (!form.tip_dispozitiv) errors.tip_dispozitiv = 'Alege tipul dispozitivului.';
   if (!form.marca.trim()) errors.marca = 'Acest câmp este obligatoriu.';
@@ -101,6 +107,13 @@ export default function NewOrderPage() {
         <div className="new-order__fields">
           <Input label="Nume client" placeholder="ex. Andrei Popescu" autoComplete="off" {...field('nume_client')} />
           <Input label="Telefon" type="tel" placeholder="ex. 0745 210 334" autoComplete="off" {...field('telefon_client')} />
+          <Input
+            label="Email (opțional)"
+            type="email"
+            placeholder="ex. andrei.popescu@gmail.com"
+            autoComplete="off"
+            {...field('email_client')}
+          />
         </div>
       </section>
 
