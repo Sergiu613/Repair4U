@@ -364,4 +364,101 @@ router.put('/:id/status', verifyToken, requireRole('angajat', 'admin'), async (r
   }
 });
 
+// GET /api/orders/:id/parts (angajat, admin)
+router.get('/:id/parts', verifyToken, requireRole('angajat', 'admin'), async (req, res, next) => {
+  try {
+    const orderId = parsePositiveInt(req.params.id);
+    if (!orderId) {
+      return res.status(400).json({ error: 'ID comandă invalid.' });
+    }
+
+    const order = await get('SELECT id FROM Orders WHERE id = ?', [orderId]);
+    if (!order) {
+      return res.status(404).json({ error: 'Comanda nu a fost găsită.' });
+    }
+
+    const parts = await all(
+      `SELECT
+        op.id,
+        op.order_id,
+        op.part_id,
+        i.nume_piesa,
+        op.cantitate,
+        op.added_by,
+        u.nume AS added_by_nume,
+        op.added_at
+       FROM Order_Parts op
+       JOIN Inventory i ON i.id = op.part_id
+       LEFT JOIN Users u ON u.id = op.added_by
+       WHERE op.order_id = ?
+       ORDER BY op.added_at DESC`,
+      [orderId]
+    );
+
+    return res.status(200).json(parts);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/orders/:id/parts (angajat, admin)
+router.post('/:id/parts', verifyToken, requireRole('angajat', 'admin'), async (req, res, next) => {
+  try {
+    const orderId = parsePositiveInt(req.params.id);
+    if (!orderId) {
+      return res.status(400).json({ error: 'ID comandă invalid.' });
+    }
+
+    const { part_id, cantitate } = req.body || {};
+    const partId = parsePositiveInt(part_id);
+    const qty = parsePositiveInt(cantitate);
+
+    if (!partId || !qty) {
+      return res.status(400).json({
+        error: 'Câmpurile part_id și cantitate (număr întreg > 0) sunt obligatorii.',
+      });
+    }
+
+    const order = await get('SELECT id FROM Orders WHERE id = ?', [orderId]);
+    if (!order) {
+      return res.status(404).json({ error: 'Comanda nu a fost găsită.' });
+    }
+
+    const part = await get('SELECT * FROM Inventory WHERE id = ?', [partId]);
+    if (!part) {
+      return res.status(404).json({ error: 'Piesa nu a fost găsită în inventar.' });
+    }
+
+    if (part.cantitate < qty) {
+      return res.status(400).json({
+        error: `Stoc insuficient. Disponibil: ${part.cantitate} buc.`,
+      });
+    }
+
+    await run(
+      'UPDATE Inventory SET cantitate = cantitate - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [qty, partId]
+    );
+
+    const result = await run(
+      'INSERT INTO Order_Parts (order_id, part_id, cantitate, added_by) VALUES (?, ?, ?, ?)',
+      [orderId, partId, qty, req.user.id]
+    );
+
+    const updatedPart = await get('SELECT cantitate, limita_alerta FROM Inventory WHERE id = ?', [partId]);
+
+    return res.status(201).json({
+      id: result.id,
+      order_id: orderId,
+      part_id: partId,
+      nume_piesa: part.nume_piesa,
+      cantitate_folosita: qty,
+      stoc_ramas: updatedPart.cantitate,
+      stoc_redus: updatedPart.cantitate <= updatedPart.limita_alerta ? 1 : 0,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
