@@ -197,9 +197,93 @@ async function seedOrders() {
   );
 }
 
+async function seedInventory() {
+  const catCountRow = await get('SELECT COUNT(*) AS count FROM Categorii');
+  const existingCategories = catCountRow ? catCountRow.count : 0;
+
+  const demoCategories = ['Display', 'Baterii', 'Porturi și Conectori', 'Răcire'];
+  const categoryIds = {};
+
+  if (existingCategories === 0) {
+    for (const nume of demoCategories) {
+      const result = await run('INSERT INTO Categorii (nume) VALUES (?)', [nume]);
+      categoryIds[nume] = result.id;
+    }
+    console.log(`Au fost inserate ${demoCategories.length} categorii demo în tabelul Categorii.`);
+  } else {
+    const rows = await all('SELECT id, nume FROM Categorii');
+    for (const row of rows) {
+      categoryIds[row.nume] = row.id;
+    }
+    console.log(
+      `Baza de date conține deja ${existingCategories} categorii. Nu au fost inserate duplicate.`
+    );
+  }
+
+  const invCountRow = await get('SELECT COUNT(*) AS count FROM Inventory');
+  const existingParts = invCountRow ? invCountRow.count : 0;
+
+  if (existingParts > 0) {
+    console.log(
+      `Baza de date conține deja ${existingParts} piese în inventar. Nu au fost inserate duplicate.`
+    );
+    return;
+  }
+
+  const demoParts = [
+    {
+      nume_piesa: 'Display OLED iPhone 13',
+      categorie: 'Display',
+      cantitate: 5,
+      limita_alerta: 2,
+    },
+    {
+      nume_piesa: 'Baterie Dell XPS 13 9310',
+      categorie: 'Baterii',
+      cantitate: 2,
+      limita_alerta: 2, // stoc redus
+    },
+    {
+      nume_piesa: 'Port USB-C Samsung Galaxy S23',
+      categorie: 'Porturi și Conectori',
+      cantitate: 8,
+      limita_alerta: 3,
+    },
+    {
+      nume_piesa: 'Ventilator ASUS ROG Strix G15',
+      categorie: 'Răcire',
+      cantitate: 1,
+      limita_alerta: 2, // stoc redus
+    },
+    {
+      nume_piesa: 'Pastă termoconductoare Arctic MX-6',
+      categorie: 'Răcire',
+      cantitate: 10,
+      limita_alerta: 3,
+    },
+  ];
+
+  let insertedParts = 0;
+  for (const part of demoParts) {
+    const catId = categoryIds[part.categorie];
+    if (!catId) continue;
+
+    await run(
+      'INSERT INTO Inventory (nume_piesa, id_categorie, cantitate, limita_alerta) VALUES (?, ?, ?, ?)',
+      [part.nume_piesa, catId, part.cantitate, part.limita_alerta]
+    );
+    insertedParts += 1;
+  }
+
+  console.log(`Au fost inserate ${insertedParts} piese demo în tabelul Inventory.`);
+}
+
 async function printSummary() {
   const unclaimedOrders = await all(
     'SELECT id, telefon_client, marca, model, status FROM Orders WHERE id_client IS NULL ORDER BY id ASC'
+  );
+  const lowStockParts = await all(
+    'SELECT id, nume_piesa, cantitate, limita_alerta FROM Inventory WHERE cantitate <= limita_alerta ORDER BY id ASC'
   );
 
   console.log('\n=== Rezumat Seed Repair4U ===');
@@ -224,6 +308,15 @@ async function printSummary() {
   } else {
     console.log('Nu există comenzi neasociate disponibile momentan.');
   }
+
+  if (lowStockParts.length > 0) {
+    console.log('Piese cu stoc redus (pentru demo ?low_stock=true):');
+    for (const p of lowStockParts) {
+      console.log(
+        `  - ID=${p.id}: ${p.nume_piesa} (stoc: ${p.cantitate}, limită alertă: ${p.limita_alerta})`
+      );
+    }
+  }
   console.log('=============================\n');
 }
 
@@ -232,6 +325,7 @@ async function main() {
     await initDatabase();
     await ensureDemoUsers();
     await seedOrders();
+    await seedInventory();
     await printSummary();
     await closeDb();
     process.exit(0);
