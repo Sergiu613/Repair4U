@@ -99,6 +99,35 @@ async function initDatabase() {
     )
   `);
 
+  await run(`
+    CREATE TABLE IF NOT EXISTS Categorii (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nume TEXT NOT NULL UNIQUE
+    )
+  `);
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS Inventory (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nume_piesa TEXT NOT NULL,
+      id_categorie INTEGER NOT NULL REFERENCES Categorii(id) ON DELETE RESTRICT,
+      cantitate INTEGER NOT NULL DEFAULT 0 CHECK(cantitate >= 0),
+      limita_alerta INTEGER NOT NULL DEFAULT 2 CHECK(limita_alerta >= 0),
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS Order_Parts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER NOT NULL REFERENCES Orders(id) ON DELETE CASCADE,
+      part_id INTEGER NOT NULL REFERENCES Inventory(id) ON DELETE RESTRICT,
+      cantitate INTEGER NOT NULL CHECK(cantitate > 0),
+      added_by INTEGER NULL REFERENCES Users(id),
+      added_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   const countRow = await get('SELECT COUNT(*) AS count FROM Users');
   if (!countRow || countRow.count === 0) {
     const demoUsers = [
