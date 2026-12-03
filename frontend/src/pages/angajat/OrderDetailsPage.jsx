@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { getOrder, updateOrderStatus } from '../../api/orders.js';
 import { STATUS_VALUES } from '../../constants/statuses.js';
 import { formatDateTime } from '../../utils/format.js';
+import useAutoRefresh from '../../hooks/useAutoRefresh.js';
 import { useToast } from '../../components/Toast/ToastContext.jsx';
 import BackLink from '../../components/BackLink/BackLink.jsx';
 import Banner from '../../components/Banner/Banner.jsx';
@@ -13,6 +14,8 @@ import StatusBadge from '../../components/StatusBadge/StatusBadge.jsx';
 import StatusHistory from '../../components/StatusHistory/StatusHistory.jsx';
 import Timeline from '../../components/Timeline/Timeline.jsx';
 import { SearchIcon } from '../../components/icons.jsx';
+import OrderNotesCard from './OrderNotesCard.jsx';
+import OrderPartsCard from './OrderPartsCard.jsx';
 import '../../components/Card/Card.css';
 import './OrderDetailsPage.css';
 
@@ -42,6 +45,16 @@ export default function OrderDetailsPage() {
       ignore = true;
     };
   }, [id, reload]);
+
+  useAutoRefresh(() => {
+    getOrder(id)
+      .then((fresh) => {
+        if (fresh.id !== order?.id || saving) return;
+        if (newStatus === order.status) setNewStatus(fresh.status);
+        setOrder(fresh);
+      })
+      .catch(() => {});
+  }, Boolean(order) && !error);
 
   async function handleStatusSubmit(e) {
     e.preventDefault();
@@ -139,6 +152,10 @@ export default function OrderDetailsPage() {
                 <dd>{order.telefon_client}</dd>
               </div>
               <div className="data-item">
+                <dt>Email</dt>
+                <dd>{order.email_client || '—'}</dd>
+              </div>
+              <div className="data-item">
                 <dt>Cont client</dt>
                 <dd>{order.id_client ? 'Asociat' : 'Neasociat încă'}</dd>
               </div>
@@ -166,6 +183,10 @@ export default function OrderDetailsPage() {
               <dd>{order.descriere_problema}</dd>
             </dl>
           </section>
+
+          <OrderPartsCard orderId={order.id} />
+
+          <OrderNotesCard key={order.id} order={order} onSaved={(updated) => setOrder({ ...order, ...updated })} />
         </div>
 
         <div className="order-columns__side">
