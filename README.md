@@ -109,7 +109,7 @@ Deschide `http://localhost:5173`. Cererile spre `/api` sunt trimise automat la b
 | Angajat | `angajat@repair4u.ro` | `Angajat123!` |
 | Client | `client@repair4u.ro` | `Client123!` |
 
-Scenariile de test și rezultatele sunt în [docs/testing.md](docs/testing.md).
+**Teste automate:** în `backend` rulează `npm test`. Scenariile de test și rezultatele sunt descrise în [docs/testing.md](docs/testing.md).
 
 ## Structura proiectului
 

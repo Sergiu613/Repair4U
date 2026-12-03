@@ -15,7 +15,79 @@ Am verificat, de asemenea:
 
 ## 2. Metoda de testare
 
-Fiecare scenariu a fost executat manual, din interfața web, pentru fiecare rol implicat. Rezultatele au fost verificate și prin cereri trimise direct către API. Astfel am confirmat că regulile sunt aplicate de server, nu doar de interfață.
+Testarea a avut două părți:
+
+- **Teste manuale.** Fiecare scenariu a fost executat din interfața web, pentru fiecare rol implicat.
+- **Teste automate pe API.** Scenariile T1, T2, T3, T5, T6 și T7 sunt scrise și în cod, în [backend/tests/api.test.js](../backend/tests/api.test.js). Ele trimit cereri direct către server și confirmă că regulile sunt aplicate de backend, nu doar de interfață. Scenariul T4 ține de interfață (actualizarea paginilor fără refresh), așa că a fost verificat doar manual.
+
+### Rularea testelor automate
+
+```bash
+cd backend
+npm test
+```
+
+Testele folosesc doar runner-ul inclus în Node.js (`node:test`), deci nu trebuie instalat nimic în plus. Pornesc singure un server de test pe portul 5099, cu o bază de date temporară, separată de cea reală, pe care o șterg la final. Rularea durează câteva secunde.
+
+Fiecare scenariu este împărțit în pași. Lângă fiecare pas apare OK dacă a reușit sau PICAT dacă nu, iar dedesubt apare ce a răspuns serverul. Pentru afișarea asta, testele folosesc un reporter propriu, [backend/tests/reporter.js](../backend/tests/reporter.js). Rezultatul ultimei rulări:
+
+```
+T1 fluxul complet al unei comenzi
+  OK     angajatul creeaza comanda
+         comanda #1, status "Primită"
+  OK     angajatul schimba statusul
+         istoric: Primită -> În reparație
+  OK     clientul isi face cont si adauga comanda
+         raspuns 200: Comanda a fost asociată contului tău.
+  OK     clientul vede comanda cu statusul actual
+         comanda #1, status "În reparație"
+
+T2 clientul nu poate lua comanda altcuiva
+  OK     telefon gresit si ID inexistent primesc acelasi raspuns
+         raspuns 400: ID-ul comenzii sau telefonul nu corespund.
+  OK     clientul nu are acces la lista de comenzi
+         raspuns 403: Acces interzis. Nu ai permisiunile necesare pentru această acțiune.
+
+T3 piesele folosite scad din stoc
+  OK     adminul adauga o piesa in inventar
+         Ventilator de test: stoc 1 buc., limita alerta 2 buc.
+  OK     cantitatea mai mare decat stocul e refuzata
+         raspuns 400: Stoc insuficient. Disponibil: 1 buc.
+  OK     piesa e adaugata pe comanda
+         folosita 1 buc., stoc ramas 0 buc.
+  OK     inventarul semnaleaza stocul redus
+         stoc 0 buc., stoc_redus = 1
+
+T5 un cont dezactivat pierde accesul
+  OK     adminul creeaza un cont de angajat
+         cont creat pentru Elena Vasilescu, login reusit
+  OK     dupa dezactivare, login-ul e refuzat
+         raspuns 403: Cont dezactivat
+  OK     token-ul vechi nu mai este acceptat
+         raspuns 403: Cont dezactivat
+
+T6 datele raman dupa repornirea serverului
+  OK     serverul este repornit
+         server oprit si pornit din nou, cu aceeasi baza de date
+  OK     comanda si istoricul s-au pastrat
+         comanda #1, status "În reparație", 2 pasi in istoric
+
+T7 datele invalide sunt respinse
+  OK     comanda fara campurile obligatorii
+         raspuns 400: Câmpul 'telefon_client' este obligatoriu.
+  OK     cont cu parola prea scurta
+         raspuns 400: Parola este obligatorie și trebuie să aibă cel puțin 6 caractere.
+  OK     cont cu un email deja folosit
+         raspuns 409: Există deja un cont înregistrat cu această adresă de email.
+  OK     status inexistent
+         raspuns 400: Status invalid. Statusuri permise: Primită, În diagnosticare, În așteptare piese, În reparație, Finalizată, Predată.
+  OK     JSON invalid
+         raspuns 400: Corpul cererii JSON este invalid.
+  OK     cerere fara token
+         raspuns 401: Token de autentificare lipsă sau invalid.
+
+Rezultat: 21 pasi, 21 trecuti, 0 picati
+```
 
 Conturile folosite sunt cele create la prima pornire:
 
@@ -29,15 +101,15 @@ Conturile folosite sunt cele create la prima pornire:
 
 Codurile din coloana „Cerințe” corespund cerințelor din [requirements.md](requirements.md).
 
-| ID | Scenariu | Cerințe | Rezultat |
-| :--- | :--- | :--- | :--- |
-| T1 | Fluxul complet al unei comenzi de reparație | CF-02, CF-03, CF-04, CF-05 | Trecut |
-| T2 | Protejarea comenzilor față de alți utilizatori | CF-05, CNF-03 | Trecut |
-| T3 | Folosirea pieselor și actualizarea stocului | CF-07, CF-08 | Trecut |
-| T4 | Utilizarea simultană de pe mai multe dispozitive | CF-04, CF-05, CF-08 | Trecut |
-| T5 | Restricționarea accesului pentru conturile dezactivate | CF-01, CF-09, CNF-03 | Trecut |
-| T6 | Persistența datelor după repornirea serverului | – | Trecut |
-| T7 | Validarea datelor și tratarea erorilor | CF-01, CF-02, CF-04, CF-07, CNF-04 | Trecut |
+| ID | Scenariu | Cerințe | Verificare | Rezultat |
+| :--- | :--- | :--- | :--- | :--- |
+| T1 | Fluxul complet al unei comenzi de reparație | CF-02, CF-03, CF-04, CF-05 | manual și automat | Trecut |
+| T2 | Protejarea comenzilor față de alți utilizatori | CF-05, CNF-03 | manual și automat | Trecut |
+| T3 | Folosirea pieselor și actualizarea stocului | CF-07, CF-08 | manual și automat | Trecut |
+| T4 | Utilizarea simultană de pe mai multe dispozitive | CF-04, CF-05, CF-08 | manual | Trecut |
+| T5 | Restricționarea accesului pentru conturile dezactivate | CF-01, CF-09, CNF-03 | manual și automat | Trecut |
+| T6 | Persistența datelor după repornirea serverului | – | manual și automat | Trecut |
+| T7 | Validarea datelor și tratarea erorilor | CF-01, CF-02, CF-04, CF-07, CNF-04 | manual și automat | Trecut |
 
 ## 4. Scenarii de test
 
