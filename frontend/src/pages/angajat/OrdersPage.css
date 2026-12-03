@@ -1,0 +1,13 @@
+.orders-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.orders-filters__search {
+  width: 420px;
+}
+
+.orders-filters__status {
+  width: 260px;
+}

@@ -1,0 +1,17 @@
+.categories-add {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.categories-add__input {
+  width: 360px;
+}
+
+.categories-add .btn {
+  margin-top: 24px;
+}
+
+.categories-table {
+  max-width: 760px;
+}
