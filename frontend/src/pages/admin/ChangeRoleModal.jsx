@@ -10,8 +10,8 @@ import '../../components/Card/Card.css';
 const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }));
 
 const ROLE_INFO = {
-  admin: 'Administratorul are acces la Comenzi și Utilizatori: poate crea conturi, schimba roluri și dezactiva conturi.',
-  angajat: 'Angajatul are acces la Comenzi: poate crea comenzi noi și le poate schimba statusul.',
+  admin: 'Administratorul are acces la Comenzi, Inventar, Categorii și Utilizatori: gestionează piesele și stocul, creează conturi, schimbă roluri și dezactivează conturi.',
+  angajat: 'Angajatul are acces la Comenzi și Inventar: creează comenzi, le schimbă statusul și înregistrează piesele folosite. Inventarul îl poate doar vizualiza.',
   client: 'Clientul vede doar comenzile adăugate în contul lui, fără să le poată modifica.',
 };
 
