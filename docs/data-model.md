@@ -2,14 +2,14 @@
 
 Datele sunt stocate local in baza de date **SQLite**, din fișierul `backend/db/repair4u.sqlite`. Fișierul se generează automat la prima pornire a serverului.
 
-La start, `backend/db/database.js` activează foreign keys, creează tabelele dacă lipsesc și inserează cele 3 conturi demo (`admin`, `angajat`, `client`) când baza de date e goală. Pentru testare sau demo, se poate rula și `npm run seed`, care adaugă câteva comenzi de probă fără să creeze duplicate. Toate operațiile se salvează direct in baza de date de pe disk, astfel, datele rămân disponibile și după repornirea serverului.
+La pornire, `backend/db/database.js` activează foreign keys, creează tabelele dacă lipsesc și inserează cele 3 conturi demo (`admin`, `angajat`, `client`) atunci când baza de date este goală. Pentru testare sau demo, se poate rula și `npm run seed`, care adaugă câteva comenzi de probă fără să creeze duplicate. Toate operațiile se salvează direct in baza de date de pe disk, astfel, datele rămân disponibile și după repornirea serverului.
 
 ---
-## 2. Diagrama bazei de date
+## Diagrama bazei de date
 <img width="1068" height="731" alt="database_diagram" src="https://github.com/user-attachments/assets/91c0212f-3759-45a5-ad01-d9f62fffc9f1" />
 
 ---
-## 3. Structura bazei de date
+## 1. Structura bazei de date
 
 ### Tabelul: `Users`
 Gestionează conturile utilizatorilor și permisiunile de acces.
@@ -88,7 +88,7 @@ Asociază piesele consumate din inventar cu comenzile de reparație.
 
 ---
 
-## 3. Relații principale
+## 2. Relații principale
 - `Users (1) ── (N) Orders` prin `Orders.id_client`
 - `Orders (1) ── (N) Order_Status_History` prin `Order_Status_History.order_id`
 - `Categorii (1) ── (N) Inventory` prin `Inventory.id_categorie`
@@ -96,7 +96,7 @@ Asociază piesele consumate din inventar cu comenzile de reparație.
 
 ---
 
-## 4. Endpoint-uri API Inventar și Piese pe Comandă
+## 3. Endpoint-uri API Inventar și Piese pe Comandă
 
 Toate rutele necesită header-ul `Authorization: Bearer <token>`.
 
