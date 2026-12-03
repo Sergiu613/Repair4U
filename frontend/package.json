@@ -6,6 +6,7 @@
   "description": "Interfața web Repair4U (React + CSS)",
   "scripts": {
     "dev": "vite",
+    "dev:retea": "vite --host",
     "build": "vite build",
     "preview": "vite preview"
   },

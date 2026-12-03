@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getOrders } from '../../api/orders.js';
 import { STATUS_VALUES, isActive } from '../../constants/statuses.js';
 import { formatDateTime, formatDevice } from '../../utils/format.js';
+import useAutoRefresh from '../../hooks/useAutoRefresh.js';
 import Button from '../../components/Button/Button.jsx';
 import Banner from '../../components/Banner/Banner.jsx';
 import SearchInput from '../../components/Form/SearchInput.jsx';
@@ -74,6 +75,12 @@ export default function OrdersPage() {
       clearTimeout(timer);
     };
   }, [search, status, reload]);
+
+  useAutoRefresh(() => {
+    getOrders({ status, search: search.trim().replace(/^#/, '') })
+      .then(setOrders)
+      .catch(() => {});
+  }, !loading && !error);
 
   const activeCount = orders.filter((o) => isActive(o.status)).length;
   const visible = orders.slice((page - 1) * PER_PAGE, page * PER_PAGE);
