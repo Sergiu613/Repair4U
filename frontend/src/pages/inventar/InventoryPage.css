@@ -1,0 +1,60 @@
+.inventory-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.inventory-filters__search {
+  width: 360px;
+}
+
+.inventory-filters__select {
+  width: 240px;
+}
+
+.inventory-row__name,
+.inventory-row__stock {
+  font-weight: 500;
+}
+
+.inventory-row--redus td {
+  background: var(--color-warning-subtle);
+}
+
+.inventory-row--redus .inventory-row__stock {
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+.inventory-row--epuizat td {
+  background: var(--color-danger-subtle);
+}
+
+.inventory-row--epuizat .inventory-row__stock {
+  color: var(--color-danger-text);
+  font-weight: 600;
+}
+
+.inventory-row__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.stock-modal__part {
+  padding: 16px;
+  gap: 16px 40px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+
+.stock-modal__stepper {
+  margin-top: -8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.stock-modal__stepper .field {
+  flex: 1;
+}

@@ -9,6 +9,8 @@ import NewOrderPage from './pages/angajat/NewOrderPage.jsx';
 import OrderDetailsPage from './pages/angajat/OrderDetailsPage.jsx';
 import MyOrdersPage from './pages/client/MyOrdersPage.jsx';
 import ClientOrderDetailsPage from './pages/client/ClientOrderDetailsPage.jsx';
+import InventoryPage from './pages/inventar/InventoryPage.jsx';
+import CategoriesPage from './pages/admin/CategoriesPage.jsx';
 import UsersPage from './pages/admin/UsersPage.jsx';
 import NotFoundPage from './pages/errors/NotFoundPage.jsx';
 import { useAuth } from './context/AuthContext.jsx';
@@ -40,9 +42,11 @@ export default function App() {
           <Route path="/comenzi" element={<OrdersPage />} />
           <Route path="/comenzi/noua" element={<NewOrderPage />} />
           <Route path="/comenzi/:id" element={<OrderDetailsPage />} />
+          <Route path="/inventar" element={<InventoryPage />} />
         </Route>
 
         <Route element={<ProtectedRoute roles={['admin']} />}>
+          <Route path="/categorii" element={<CategoriesPage />} />
           <Route path="/utilizatori" element={<UsersPage />} />
         </Route>
 

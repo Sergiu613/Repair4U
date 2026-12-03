@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getOrder } from '../../api/orders.js';
 import { formatDateLong, formatDevice } from '../../utils/format.js';
+import useAutoRefresh from '../../hooks/useAutoRefresh.js';
+import { useToast } from '../../components/Toast/ToastContext.jsx';
 import BackLink from '../../components/BackLink/BackLink.jsx';
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
@@ -16,6 +18,7 @@ const BACK = <BackLink to="/comenzile-mele">Înapoi la comenzile mele</BackLink>
 
 export default function ClientOrderDetailsPage() {
   const { id } = useParams();
+  const showToast = useToast();
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
@@ -30,6 +33,18 @@ export default function ClientOrderDetailsPage() {
       ignore = true;
     };
   }, [id, reload]);
+
+  useAutoRefresh(() => {
+    getOrder(id)
+      .then((fresh) => {
+        if (fresh.id !== order?.id) return;
+        if (fresh.status !== order.status) {
+          showToast({ titlu: 'Status actualizat', mesaj: `Comanda #${fresh.id} este acum „${fresh.status}”.` });
+        }
+        setOrder(fresh);
+      })
+      .catch(() => {});
+  }, Boolean(order) && !error);
 
   if ([400, 403, 404].includes(error?.status)) {
     return (

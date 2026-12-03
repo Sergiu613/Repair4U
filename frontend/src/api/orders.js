@@ -20,6 +20,18 @@ export function updateOrderStatus(id, status) {
   return api(`/orders/${id}/status`, { method: 'PUT', body: { status } });
 }
 
+export function updateOrderNotes(id, note_interne) {
+  return api(`/orders/${id}/notes`, { method: 'PATCH', body: { note_interne } });
+}
+
+export function getOrderParts(id) {
+  return api(`/orders/${id}/parts`);
+}
+
+export function addOrderPart(id, part_id, cantitate) {
+  return api(`/orders/${id}/parts`, { method: 'POST', body: { part_id, cantitate } });
+}
+
 export function getMyOrders() {
   return api('/orders/my');
 }

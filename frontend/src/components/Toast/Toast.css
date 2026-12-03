@@ -41,6 +41,11 @@
   color: var(--color-danger-text);
 }
 
+.toast--avertisment .toast__icon {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning-text);
+}
+
 .toast__text {
   flex: 1;
   display: flex;

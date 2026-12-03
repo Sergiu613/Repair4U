@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useState } from 'react';
-import { CheckIcon, CloseIcon } from '../icons.jsx';
+import { CheckIcon, CloseIcon, WarningIcon } from '../icons.jsx';
 import './Toast.css';
 
 const ToastContext = createContext(null);
@@ -27,7 +27,9 @@ export function ToastProvider({ children }) {
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast--${t.tip}`} role={t.tip === 'eroare' ? 'alert' : 'status'}>
-            <span className="toast__icon">{t.tip === 'eroare' ? <CloseIcon /> : <CheckIcon />}</span>
+            <span className="toast__icon">
+              {t.tip === 'eroare' ? <CloseIcon /> : t.tip === 'avertisment' ? <WarningIcon /> : <CheckIcon />}
+            </span>
             <div className="toast__text">
               <p className="toast__title">{t.titlu}</p>
               {t.mesaj && <p className="text-small text-secondary">{t.mesaj}</p>}

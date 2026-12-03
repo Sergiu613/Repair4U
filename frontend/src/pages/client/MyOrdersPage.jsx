@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getMyOrders } from '../../api/orders.js';
 import { isActive } from '../../constants/statuses.js';
 import { formatDevice } from '../../utils/format.js';
+import useAutoRefresh from '../../hooks/useAutoRefresh.js';
 import { useToast } from '../../components/Toast/ToastContext.jsx';
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
@@ -43,6 +44,20 @@ export default function MyOrdersPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useAutoRefresh(() => {
+    getMyOrders()
+      .then((fresh) => {
+        for (const o of fresh) {
+          const old = orders?.find((x) => x.id === o.id);
+          if (old && old.status !== o.status) {
+            showToast({ titlu: `Comanda #${o.id} a fost actualizată`, mesaj: `Status nou: „${o.status}”.` });
+          }
+        }
+        setOrders(fresh);
+      })
+      .catch(() => {});
+  }, orders !== null && !error);
 
   const closeModal = useCallback(() => setModalOpen(false), []);
 
