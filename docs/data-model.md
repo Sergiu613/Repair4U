@@ -1,125 +1,115 @@
 # Modelul de Date și API Endpoints
 
-## 1. Structura bazei de date
+Datele sunt stocate local in baza de date **SQLite**, din fișierul `backend/db/repair4u.sqlite`. Fișierul se generează automat la prima pornire a serverului.
 
-Baza de date relațională conține urmatoarele tabele principale pentru a gestiona utilizatorii, comenzile de reparații și stocurile de piese.
+La start, `backend/db/database.js` activează foreign keys, creează tabelele dacă lipsesc și inserează cele 3 conturi demo (`admin`, `angajat`, `client`) când baza de date e goală. Pentru testare sau demo, se poate rula și `npm run seed`, care adaugă câteva comenzi de probă fără să creeze duplicate. Toate operațiile se salvează direct in baza de date de pe disk, astfel, datele rămân disponibile și după repornirea serverului.
+
+---
+## 2. Diagrama bazei de date
+<img width="1068" height="731" alt="database_diagram" src="https://github.com/user-attachments/assets/91c0212f-3759-45a5-ad01-d9f62fffc9f1" />
+
+---
+## 3. Structura bazei de date
 
 ### Tabelul: `Users`
-Gestionează conturile și permisiunile de acces în aplicație.
+Gestionează conturile utilizatorilor și permisiunile de acces.
 
 | Câmp | Tip de date | Constrângeri | Descriere |
 | :--- | :--- | :--- | :--- |
-| `id` | INTEGER | PRIMARY KEY | Identificatorul unic al utilizatorului. |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Identificatorul unic al utilizatorului. |
 | `nume` | TEXT | NOT NULL | Numele complet al utilizatorului. |
 | `email` | TEXT | NOT NULL, UNIQUE | Adresa de e-mail folosită pentru autentificare. |
-| `parola` | TEXT | NOT NULL | Parola contului (stocată sub formă de hash, nu în clar). |
-| `rol` | TEXT | NOT NULL | Rolul utilizatorului (valori acceptate: `admin`, `angajat`, `client`). |
+| `parola` | TEXT | NOT NULL | Parola criptată cu `bcryptjs`. |
+| `rol` | TEXT | NOT NULL, CHECK(`rol` IN (`'admin'`, `'angajat'`, `'client'`)) | Rolul utilizatorului în sistem. |
+| `activ` | INTEGER | NOT NULL, DEFAULT 1 | Starea contului (`1` = activ, `0` = dezactivat). |
+| `created_at` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora creării contului. |
 
 ### Tabelul: `Orders`
-Păstrează evidența tuturor reparațiilor preluate de service.
+Păstrează evidența tuturor comenzilor de reparație preluate de service.
 
 | Câmp | Tip de date | Constrângeri | Descriere |
 | :--- | :--- | :--- | :--- |
-| `id` | INTEGER | PRIMARY KEY | Identificatorul unic al comenzii. |
-| `id_client` | INTEGER | FOREIGN KEY | Face legătura cu `id`-ul din tabelul `Users` (clientul căruia îi aparține dispozitivul). |
-| `descriere_problema` | TEXT | NOT NULL | Detalii despre dispozitiv și defectul reclamat. |
-| `status` | TEXT | NOT NULL | Stadiul reparației (ex: `Preluat`, `În lucru`, `Așteaptă piese`, `Finalizat`). |
-| `data` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora la care a fost creată comanda. |
-| `udata` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora la care a fost updatata comanda. |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Identificatorul unic al comenzii. |
+| `id_client` | INTEGER | NULL, FOREIGN KEY → `Users(id)` | Referință către contul clientului (setată la revendicarea comenzii). |
+| `nume_client` | TEXT | NOT NULL | Numele clientului lăsat la predarea dispozitivului. |
+| `telefon_client` | TEXT | NOT NULL | Numărul de telefon folosit pentru contact și revendicarea comenzii. |
+| `email_client` | TEXT | NULL | Adresa de e-mail opțională a clientului. |
+| `tip_dispozitiv` | TEXT | NOT NULL | Tipul dispozitivului (ex: `Telefon`, `Laptop`, `Calculator`). |
+| `marca` | TEXT | NOT NULL | Marca dispozitivului (ex: `Apple`, `Samsung`, `Dell`). |
+| `model` | TEXT | NOT NULL | Modelul dispozitivului. |
+| `descriere_problema` | TEXT | NOT NULL | Descrierea defectului reclamat de client. |
+| `note_interne` | TEXT | NULL | Observații tehnice vizibile doar pentru `angajat` și `admin`. |
+| `status` | TEXT | NOT NULL, DEFAULT `'Primită'` | Stadiul curent (`Primită`, `În diagnosticare`, `În așteptare piese`, `În reparație`, `Finalizată`, `Predată`). |
+| `data` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora creării comenzii. |
+| `udata` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora ultimei actualizări. |
 
-### Tabelul: `Inventory` (Piese)
-Ține evidența componentelor hardware disponibile în service.
+### Tabelul: `Order_Status_History`
+Înregistrează cronologic fiecare schimbare de status a unei comenzi.
 
 | Câmp | Tip de date | Constrângeri | Descriere |
 | :--- | :--- | :--- | :--- |
-| `id` | INTEGER | PRIMARY KEY | Identificatorul unic al piesei. |
-| `nume_piesa` | TEXT | NOT NULL | Denumirea componentei (ex: "Ecran iPhone 13", "Baterie Samsung"). |
-| `id_categorie` | FOREIGN KEY | Face legătura cu `id`-ul din tabelul `Categorii` |
-| `cantitate` | INTEGER | NOT NULL, DEFAULT 0 | Numărul de bucăți disponibile în stoc. |
-| `limita_alerta` | INTEGER | NOT NULL | Pragul minim la care sistemul declanșează alerta de stoc redus. |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Identificatorul intrării din istoric. |
+| `order_id` | INTEGER | NOT NULL, FOREIGN KEY → `Orders(id)` ON DELETE CASCADE | Comanda la care se referă modificarea. |
+| `status` | TEXT | NOT NULL | Statusul setat la acel moment. |
+| `modified_by` | INTEGER | NULL, FOREIGN KEY → `Users(id)` | Angajatul/adminul care a efectuat modificarea. |
+| `modified_at` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora modificării. |
 
 ### Tabelul: `Categorii`
-Ține evidența tipurilor componentelor hardware disponibile în service.
+Clasifică piesele de schimb din inventar.
 
 | Câmp | Tip de date | Constrângeri | Descriere |
 | :--- | :--- | :--- | :--- |
-| `id` | INTEGER | PRIMARY KEY | Identificatorul categoriei. |
-| `categorie` | TEXT | NOT NULL | Denumirea categoriei (ex: "Laptop", "Smartwatch", "Smartphone", etc). |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Identificatorul unic al categoriei. |
+| `nume` | TEXT | NOT NULL, UNIQUE | Denumirea categoriei (ex: `Display`, `Baterii`, `Răcire`). |
+
+### Tabelul: `Inventory`
+Ține evidența stocului de piese de schimb din service.
+
+| Câmp | Tip de date | Constrângeri | Descriere |
+| :--- | :--- | :--- | :--- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Identificatorul unic al piesei. |
+| `nume_piesa` | TEXT | NOT NULL | Denumirea piesei (ex: `Display OLED iPhone 13`). |
+| `id_categorie` | INTEGER | NOT NULL, FOREIGN KEY → `Categorii(id)` ON DELETE RESTRICT | Categoria din care face parte piesa. |
+| `cantitate` | INTEGER | NOT NULL, DEFAULT 0, CHECK(`cantitate >= 0`) | Numărul de bucăți disponibile în stoc. |
+| `limita_alerta` | INTEGER | NOT NULL, DEFAULT 2, CHECK(`limita_alerta >= 0`) | Pragul minim la care piesa este marcată cu `stoc_redus = 1`. |
+| `updated_at` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora ultimei actualizări a stocului. |
+
+### Tabelul: `Order_Parts`
+Asociază piesele consumate din inventar cu comenzile de reparație.
+
+| Câmp | Tip de date | Constrângeri | Descriere |
+| :--- | :--- | :--- | :--- |
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Identificatorul înregistrării. |
+| `order_id` | INTEGER | NOT NULL, FOREIGN KEY → `Orders(id)` ON DELETE CASCADE | Comanda pe care a fost montată piesa. |
+| `part_id` | INTEGER | NOT NULL, FOREIGN KEY → `Inventory(id)` ON DELETE RESTRICT | Piesa utilizată din `Inventory`. |
+| `cantitate` | INTEGER | NOT NULL, CHECK(`cantitate > 0`) | Numărul de bucăți consumate (scăzut automat din `Inventory`). |
+| `added_by` | INTEGER | NULL, FOREIGN KEY → `Users(id)` | Angajatul/adminul care a înregistrat consumul. |
+| `added_at` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Data și ora înregistrării. |
 
 ---
 
-## 2. Endpoint-uri
+## 3. Relații principale
+- `Users (1) ── (N) Orders` prin `Orders.id_client`
+- `Orders (1) ── (N) Order_Status_History` prin `Order_Status_History.order_id`
+- `Categorii (1) ── (N) Inventory` prin `Inventory.id_categorie`
+- `Orders (N) ── (M) Inventory` prin tabelul asociativ `Order_Parts`
 
-Backend-ul (Node.js + Express) expune următoarele rute pentru comunicarea cu interfața:
+---
 
-### 2.1 Preluarea tuturor comenzilor
-- **Ruta:** `GET /api/orders`
-- **Descriere:** Returnează lista completă a comenzilor de reparație din sistem.
-- **Acces:** Doar pentru rolurile `admin` și `angajat`.
-- **Răspuns de succes (200 OK):**
-  ```json
-  [
-    {
-      "id": 1,
-      "id_client": 14,
-      "descriere_problema": "Ecran spart iPhone 13",
-      "status": "În lucru",
-      "data": "2026-11-10T09:30:00Z"
-      "update_data": "2026-11-10T09:30:00Z"
-    }
-  ]
-  ```
-### 2.2 Preluarea tuturor categoriilor
-- **Ruta:** `GET /api/inventory/categories`
-- **Descriere:** Returnează lista completă a categoriilor si id-urilor lor din sistem.
-- **Acces:** Doar pentru rolurile `admin` și `angajat`.
-- **Răspuns de succes (200 OK):**
-  ```json
-  [
-    {
-      "id": 3,
-      "nume": "Laptop"
-    }
-  ]
-  ```
+## 4. Endpoint-uri API Inventar și Piese pe Comandă
 
-### 2.3 Verificarea unei comenzi specifice
-- **Ruta:** `GET /api/orders/:id`
-- **Descriere:** Returnează detaliile și statusul actualizat pentru o singură comandă, pe baza ID-ului. 
-- **Acces:** `client` (doar pentru comanda proprie), `angajat`, `admin`.
+Toate rutele necesită header-ul `Authorization: Bearer <token>`.
 
-### 2.4 Adăugarea unei piese în inventar
-- **Ruta:** `POST /api/inventory`
-- **Descriere:** Adaugă o piesă nouă în tabelul `Inventory`.
-- **Acces:** Doar pentru rolul `admin`.
-- **Corp cerere (Body - JSON):**
-  ```json
-  {
-    "nume_piesa": "Baterie Laptop Dell",
-    "categorie": 3,
-    "cantitate": 10,
-    "limita_alerta": 2
-  }
-  ```
+| Metodă | Rută | Roluri permise | Descriere |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/inventory/categories` | `angajat`, `admin` | Listează toate categoriile de piese. |
+| `POST` | `/api/inventory/categories` | `admin` | Creează o categorie nouă (`{ "nume": "..." }`). |
+| `DELETE` | `/api/inventory/categories/:id` | `admin` | Șterge o categorie (blocat cu `409` dacă are piese asociate). |
+| `GET` | `/api/inventory` | `angajat`, `admin` | Listează piesele din stoc (suportă `?category_id`, `?low_stock=true`, `?search`). |
+| `GET` | `/api/inventory/:id` | `angajat`, `admin` | Returnează detaliile unei piese specifice. |
+| `POST` | `/api/inventory` | `admin` | Adaugă o piesă nouă (`{ "nume_piesa", "id_categorie", "cantitate", "limita_alerta" }`). |
+| `PUT` | `/api/inventory/:id` | `admin` | Actualizează detaliile sau stocul unei piese. |
+| `DELETE` | `/api/inventory/:id` | `admin` | Șterge o piesă (blocat cu `409` dacă a fost folosită pe o comandă). |
+| `GET` | `/api/orders/:id/parts` | `angajat`, `admin` | Listează piesele utilizate pe o comandă. |
+| `POST` | `/api/orders/:id/parts` | `angajat`, `admin` | Adaugă o piesă pe comandă (`{ "part_id", "cantitate" }`) și scade automat stocul disponibil. |
 
-  ### 2.5 Adăugarea unei categorii
-- **Ruta:** `POST /api/inventory/categories`
-- **Descriere:** Adaugă o intrare nouă în tabelul `Categorii`.
-- **Acces:** Doar pentru rolul `admin`.
-- **Corp cerere (Body - JSON):**
-  ```json
-  {
-    "nume_categorie": "Baterie Laptop Dell",
-  }
-  ```
-
-### 2.6 Actualizarea statusului unei comenzi
-- **Ruta:** `PUT /api/orders/:id/status`
-- **Descriere:** Permite angajatului să modifice stadiul reparației (ex: din `În lucru` în `Finalizat`).
-- **Acces:** Doar pentru rolul `angajat`.
-- **Corp cerere (Body - JSON):**
-  ```json
-  {
-    "status": "Finalizat"
-  }
-  ```
